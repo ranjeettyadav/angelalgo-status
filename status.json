@@ -1,0 +1,111 @@
+{
+ "snapshot": {
+  "asOf": "2026-12-03 17:53:23 IST",
+  "events": [
+   {
+    "id": "2026-12-03 11:45:49 IST|MONITOR_START|",
+    "kind": "MONITOR_START",
+    "message": "Monitor started (SHADOW) \u2014 watching AXISBANK, LT, KOTAKBANK, HAL, HDFCBANK, NIFTY",
+    "symbol": "",
+    "ts": "2026-12-03 11:45:49 IST"
+   },
+   {
+    "id": "2026-12-03 13:10:00 IST|SHADOW_ENTRY|LT",
+    "kind": "SHADOW_ENTRY",
+    "message": "SHADOW ENTRY LT (ORB) @ \u20b94140.2 \u00d7 8 \u2014 SL \u20b94100.0, T1 \u20b94200.0, T2 \u20b94232.0",
+    "symbol": "LT",
+    "ts": "2026-12-03 13:10:00 IST"
+   },
+   {
+    "id": "2026-12-03 13:35:00 IST|SHADOW_ENTRY|AXISBANK",
+    "kind": "SHADOW_ENTRY",
+    "message": "SHADOW ENTRY AXISBANK (VWAP_PULLBACK) @ \u20b91414.0 \u00d7 23 \u2014 SL \u20b91400.0, T1 \u20b91454.0, T2 \u20b91487.5",
+    "symbol": "AXISBANK",
+    "ts": "2026-12-03 13:35:00 IST"
+   },
+   {
+    "id": "2026-12-03 15:15:00 IST|SHADOW_SQUARE_OFF|LT",
+    "kind": "SHADOW_SQUARE_OFF",
+    "message": "SHADOW SQUARE OFF LT @ \u20b94129.9 \u2014 net P&L \u20b9-174.33",
+    "symbol": "LT",
+    "ts": "2026-12-03 15:15:00 IST"
+   },
+   {
+    "id": "2026-12-03 15:15:00 IST|SHADOW_SQUARE_OFF|AXISBANK",
+    "kind": "SHADOW_SQUARE_OFF",
+    "message": "SHADOW SQUARE OFF AXISBANK @ \u20b91407.8 \u2014 net P&L \u20b9-233.67",
+    "symbol": "AXISBANK",
+    "ts": "2026-12-03 15:15:00 IST"
+   }
+  ],
+  "marketOpen": false,
+  "mode": "SHADOW",
+  "positions": [
+   {
+    "amountInvested": 26350.0,
+    "currentPrice": 5470.0,
+    "entryDate": "2026-12-01",
+    "entryPrice": 5270.0,
+    "name": "HAL",
+    "pnl": 1000.0,
+    "pnlPct": 3.8,
+    "quantity": 5,
+    "status": "Open",
+    "stopLoss": 5270.0,
+    "symbol": "HAL",
+    "target": 5340.0,
+    "type": "Delivery"
+   },
+   {
+    "amountInvested": 35742.0,
+    "currentPrice": 862.0,
+    "entryDate": "2026-11-27",
+    "entryPrice": 851.0,
+    "name": "HDFCBANK",
+    "pnl": 462.0,
+    "pnlPct": 1.29,
+    "quantity": 42,
+    "status": "Open",
+    "stopLoss": 830.0,
+    "symbol": "HDFCBANK",
+    "target": 893.0,
+    "type": "Delivery"
+   }
+  ],
+  "scoreboard": {
+   "freeCash": 334572.15,
+   "paperBalance": 495427.75,
+   "realisedPnl": -4572.25,
+   "todayPnl": -196.3,
+   "totalPnl": -3110.25,
+   "unrealisedPnl": 1462.0
+  },
+  "sessionDate": "2026-12-03",
+  "watchlist": [
+   {
+    "ltp": 1407.5,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,487.50 \u00b7 VWAP \u20b91,410.10 \u00b7 triggered",
+    "stopLoss": 1400.0,
+    "symbol": "AXISBANK",
+    "target": 1454.0,
+    "trigger": 1421.5
+   },
+   {
+    "ltp": 4130.0,
+    "note": "ORB trigger \u00b7 T2 \u20b94,232.00 \u00b7 VWAP \u20b94,130.02 \u00b7 triggered",
+    "stopLoss": 4100.0,
+    "symbol": "LT",
+    "target": 4200.0,
+    "trigger": 4140.0
+   },
+   {
+    "ltp": 517.35,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9572.00 \u00b7 VWAP \u20b9515.91 \u00b7 watching",
+    "stopLoss": 500.0,
+    "symbol": "KOTAKBANK",
+    "target": 555.0,
+    "trigger": 522.0
+   }
+  ]
+ }
+}
