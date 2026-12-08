@@ -1,6 +1,6 @@
 {
  "snapshot": {
-  "asOf": "2026-12-08 15:13:49 IST",
+  "asOf": "2026-12-08 15:17:31 IST",
   "events": [
    {
     "id": "2026-12-08 13:38:54 IST|MONITOR_START|",
@@ -36,6 +36,13 @@
     "message": "TRIGGER SKIPPED RISK GAIL \u2014 risk \u20b923,040 > cap \u20b912,500",
     "symbol": "GAIL",
     "ts": "2026-12-08 13:55:00 IST"
+   },
+   {
+    "id": "2026-12-08 15:15:00 IST|SHADOW_SQUARE_OFF|BANKBARODA",
+    "kind": "SHADOW_SQUARE_OFF",
+    "message": "SHADOW SQUARE OFF BANKBARODA @ \u20b9291.9 \u2014 net P&L \u20b9556.44",
+    "symbol": "BANKBARODA",
+    "ts": "2026-12-08 15:15:00 IST"
    }
   ],
   "marketOpen": true,
@@ -43,12 +50,12 @@
   "positions": [
    {
     "amountInvested": 26350.0,
-    "currentPrice": 5475.0,
+    "currentPrice": 5481.0,
     "entryDate": "2026-12-01",
     "entryPrice": 5270.0,
     "name": "HAL",
-    "pnl": 1025.0,
-    "pnlPct": 3.89,
+    "pnl": 1055.0,
+    "pnlPct": 4.0,
     "quantity": 5,
     "status": "Open",
     "stopLoss": 5270.0,
@@ -58,12 +65,12 @@
    },
    {
     "amountInvested": 35742.0,
-    "currentPrice": 871.55,
+    "currentPrice": 871.4,
     "entryDate": "2026-11-27",
     "entryPrice": 851.0,
     "name": "HDFCBANK",
-    "pnl": 863.1,
-    "pnlPct": 2.41,
+    "pnl": 856.8,
+    "pnlPct": 2.4,
     "quantity": 42,
     "status": "Open",
     "stopLoss": 830.0,
@@ -73,12 +80,12 @@
    },
    {
     "amountInvested": 433083.0,
-    "currentPrice": 1499.4,
+    "currentPrice": 1497.0,
     "entryDate": "2026-12-08",
     "entryPrice": 1509.0,
     "name": "CIPLA",
-    "pnl": -2755.2,
-    "pnlPct": -0.64,
+    "pnl": -3444.0,
+    "pnlPct": -0.8,
     "quantity": 287,
     "status": "Open",
     "stopLoss": 1475.0,
@@ -91,48 +98,48 @@
    "freeCash": 6.22,
    "paperBalance": 495255.02,
    "realisedPnl": -4744.98,
-   "todayPnl": 511.9,
-   "totalPnl": -5612.08,
-   "unrealisedPnl": -867.1
+   "todayPnl": 1092.04,
+   "totalPnl": -6277.18,
+   "unrealisedPnl": -1532.2
   },
   "sessionDate": "2026-12-07",
   "tunnelUrl": "https://technologies-soldier-foster-minor.trycloudflare.com/feed-8ec005bd7e097fb9/status.json",
   "watchlist": [
    {
-    "ltp": 1431.2,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,595.00 \u00b7 VWAP \u20b91,437.43 \u00b7 watching",
+    "ltp": 1430.3,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,595.00 \u00b7 VWAP \u20b91,437.27 \u00b7 watching",
     "stopLoss": 1400.0,
     "symbol": "AXISBANK",
     "target": 1548.0,
     "trigger": 1459.0
    },
    {
-    "ltp": 291.9,
-    "note": "LEVEL trigger \u00b7 T2 \u20b9309.00 \u00b7 VWAP \u20b9292.17 \u00b7 triggered",
+    "ltp": 292.0,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9309.00 \u00b7 VWAP \u20b9292.16 \u00b7 triggered",
     "stopLoss": 283.0,
     "symbol": "BANKBARODA",
     "target": 303.0,
     "trigger": 291.0
    },
    {
-    "ltp": 2246.5,
-    "note": "LEVEL trigger \u00b7 T2 \u20b92,306.00 \u00b7 VWAP \u20b92,255.04 \u00b7 done",
+    "ltp": 2250.0,
+    "note": "LEVEL trigger \u00b7 T2 \u20b92,306.00 \u00b7 VWAP \u20b92,254.89 \u00b7 done",
     "stopLoss": 2190.0,
     "symbol": "HINDUNILVR",
     "target": 2278.0,
     "trigger": 2225.0
    },
    {
-    "ltp": 1499.4,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,556.00 \u00b7 VWAP \u20b91,506.05 \u00b7 done",
+    "ltp": 1497.0,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,556.00 \u00b7 VWAP \u20b91,505.86 \u00b7 done",
     "stopLoss": 1447.0,
     "symbol": "CIPLA",
     "target": 1530.0,
     "trigger": 1480.0
    },
    {
-    "ltp": 199.46,
-    "note": "LEVEL trigger \u00b7 T2 \u20b9203.00 \u00b7 VWAP \u20b9197.20 \u00b7 done",
+    "ltp": 199.69,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9203.00 \u00b7 VWAP \u20b9197.26 \u00b7 done",
     "stopLoss": 188.0,
     "symbol": "GAIL",
     "target": 199.5,
