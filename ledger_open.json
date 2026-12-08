@@ -1,3 +1,14 @@
 {
- "rows": []
+ "rows": [
+  {
+   "amountInvested": 433083.0,
+   "entryDate": "2026-12-08",
+   "entryPrice": 1509.0,
+   "lastPrice": null,
+   "quantity": 287,
+   "stopLoss": 1475.0,
+   "symbol": "CIPLA",
+   "target": 1560.0
+  }
+ ]
 }
