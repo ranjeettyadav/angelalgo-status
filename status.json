@@ -1,6 +1,6 @@
 {
  "snapshot": {
-  "asOf": "2026-12-08 14:15:51 IST",
+  "asOf": "2026-12-08 14:19:23 IST",
   "events": [
    {
     "id": "2026-12-08 13:38:54 IST|MONITOR_START|",
@@ -58,12 +58,12 @@
    },
    {
     "amountInvested": 35742.0,
-    "currentPrice": 872.55,
+    "currentPrice": 871.75,
     "entryDate": "2026-11-27",
     "entryPrice": 851.0,
     "name": "HDFCBANK",
-    "pnl": 905.1,
-    "pnlPct": 2.53,
+    "pnl": 871.5,
+    "pnlPct": 2.44,
     "quantity": 42,
     "status": "Open",
     "stopLoss": 830.0,
@@ -73,12 +73,12 @@
    },
    {
     "amountInvested": 433083.0,
-    "currentPrice": 1495.2,
+    "currentPrice": 1494.0,
     "entryDate": "2026-12-08",
     "entryPrice": 1509.0,
     "name": "CIPLA",
-    "pnl": -3960.6,
-    "pnlPct": -0.91,
+    "pnl": -4305.0,
+    "pnlPct": -0.99,
     "quantity": 287,
     "status": "Open",
     "stopLoss": 1475.0,
@@ -91,16 +91,16 @@
    "freeCash": 6.22,
    "paperBalance": 495255.02,
    "realisedPnl": -4744.98,
-   "todayPnl": 613.9,
-   "totalPnl": -6715.48,
-   "unrealisedPnl": -1970.5
+   "todayPnl": 580.3,
+   "totalPnl": -7093.48,
+   "unrealisedPnl": -2348.5
   },
   "sessionDate": "2026-12-07",
   "tunnelUrl": "https://technologies-soldier-foster-minor.trycloudflare.com/feed-8ec005bd7e097fb9/status.json",
   "watchlist": [
    {
-    "ltp": 1433.0,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,595.00 \u00b7 VWAP \u20b91,439.71 \u00b7 watching",
+    "ltp": 1432.5,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,595.00 \u00b7 VWAP \u20b91,439.64 \u00b7 watching",
     "stopLoss": 1400.0,
     "symbol": "AXISBANK",
     "target": 1548.0,
@@ -115,24 +115,24 @@
     "trigger": 291.0
    },
    {
-    "ltp": 2253.3,
-    "note": "LEVEL trigger \u00b7 T2 \u20b92,306.00 \u00b7 VWAP \u20b92,257.12 \u00b7 done",
+    "ltp": 2249.1,
+    "note": "LEVEL trigger \u00b7 T2 \u20b92,306.00 \u00b7 VWAP \u20b92,257.02 \u00b7 done",
     "stopLoss": 2190.0,
     "symbol": "HINDUNILVR",
     "target": 2278.0,
     "trigger": 2225.0
    },
    {
-    "ltp": 1495.2,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,556.00 \u00b7 VWAP \u20b91,507.12 \u00b7 done",
+    "ltp": 1494.0,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,556.00 \u00b7 VWAP \u20b91,507.06 \u00b7 done",
     "stopLoss": 1447.0,
     "symbol": "CIPLA",
     "target": 1530.0,
     "trigger": 1480.0
    },
    {
-    "ltp": 198.02,
-    "note": "LEVEL trigger \u00b7 T2 \u20b9203.00 \u00b7 VWAP \u20b9196.95 \u00b7 done",
+    "ltp": 197.9,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9203.00 \u00b7 VWAP \u20b9196.96 \u00b7 done",
     "stopLoss": 188.0,
     "symbol": "GAIL",
     "target": 199.5,
