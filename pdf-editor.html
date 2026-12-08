@@ -805,10 +805,10 @@
           const sx = pageCanvas.width / (cur() ? cur().dispW : 1);
           const sy = pageCanvas.height / (cur() ? cur().dispH : 1);
           const pts = [
-            [run.x + run.w / 2, Math.max(0, run.y - 3)],
-            [run.x + run.w / 2, run.y + run.h + 3],
-            [Math.max(0, run.x - 4), run.y + run.h / 2],
-            [run.x + run.w + 4, run.y + run.h / 2]
+            [run.x + run.w / 2, Math.max(0, run.y - 5)],
+            [run.x + run.w / 2, run.y + run.h + 5],
+            [Math.max(0, run.x - 7), run.y + run.h / 2],
+            [run.x + run.w + 7, run.y + run.h / 2]
           ];
           let r = 0, g = 0, b = 0, n = 0;
           pts.forEach((p) => {
@@ -824,7 +824,8 @@
         } catch (e) { return '#ffffff'; }
       }
 
-      function groupOcrWords(words, scale) {
+      function groupOcrWords(words, scale, offset) {
+        const off = offset || 0;
         const clean = (words || []).filter((w) => w.text && w.text.trim() && w.bbox && (w.confidence == null || w.confidence > 28));
         clean.sort((a, b) => (a.bbox.y0 - b.bbox.y0) || (a.bbox.x0 - b.bbox.x0));
         const lines = [];
@@ -846,8 +847,19 @@
         return lines.map((L) => {
           L.words.sort((a, b) => a.bbox.x0 - b.bbox.x0);
           const str = L.words.map((w) => w.text.trim()).join(' ').replace(/\s+/g, ' ').trim();
-          const x = L.x0 / scale, y = L.y0 / scale, w = (L.x1 - L.x0) / scale, h = (L.y1 - L.y0) / scale;
-          return { str, x, y, w, h, size: Math.max(7, h * 0.82), baseline: y + h * 0.88, bold: false, ocr: true };
+          const x = (L.x0 - off) / scale, y = (L.y0 - off) / scale, w = (L.x1 - L.x0) / scale, h = (L.y1 - L.y0) / scale;
+          // Recover the original point size and baseline from the ink box
+          // instead of using one flat fraction of its height. The box only
+          // spans the glyphs actually present: cap height (≈0.72 em) when
+          // the line has capitals, digits or ascender letters, x-height
+          // (≈0.52 em) when it does not, plus ≈0.21 em more when a
+          // descender (g, j, p, q, y) dips below the baseline. The old flat
+          // 0.82 factor made every replacement line visibly smaller than
+          // the print it replaced and parked it below the true baseline.
+          const top = /[A-Z0-9bdfhijklt]/.test(str) ? 0.72 : 0.52;
+          const bot = /[gjpqy]/.test(str) ? 0.21 : 0;
+          const size = clamp(h / (top + bot), 6, 96);
+          return { str, x, y, w, h, size, baseline: y + size * top, bold: false, ocr: true };
         }).filter((r) => r.str.length > 0 && r.w > 4);
       }
 
@@ -864,11 +876,76 @@
                 }
               }
             });
+            try {
+              // A receipt / form page reads best as one uniform block of
+              // text. The default segmentation mode hunts for columns and
+              // pictures first and garbles small print more often; a stated
+              // DPI also stops Tesseract guessing the glyph scale.
+              await worker.setParameters({
+                tessedit_pageseg_mode: '6',
+                user_defined_dpi: '300'
+              });
+            } catch (e) { /* parameters are a refinement, not a requirement */ }
             return worker;
           })();
           ocrWorkerPromise.catch(() => { ocrWorkerPromise = null; });
         }
         return ocrWorkerPromise;
+      }
+
+      // Clean a rendered page up the way a server OCR pipeline would before
+      // reading it: grayscale, an Otsu threshold that separates ink from
+      // paper, hard black-on-white output, inversion when the scan is light
+      // text on a dark ground, and a plain white frame (OCR engines read
+      // edge-touching text poorly without one). Returns the cleaned canvas
+      // plus the frame width, which the caller subtracts back out of the
+      // recognised word boxes. This is what closes most of the gap to
+      // DocHub-style reads — e.g. "Shipping" coming back as "Shinnina"
+      // from a grey, low-contrast render.
+      function preprocessForOcr(src) {
+        const w = src.width, h = src.height;
+        const sctx = src.getContext('2d');
+        const img = sctx.getImageData(0, 0, w, h);
+        const data = img.data;
+        const n = w * h;
+        const gray = new Uint8ClampedArray(n);
+        const hist = new Uint32Array(256);
+        let sum = 0;
+        for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+          const g = Math.round((data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000);
+          gray[j] = g; hist[g]++; sum += g;
+        }
+        const mean = sum / n;
+        // Otsu: the threshold that maximises ink-vs-paper separation
+        let sumAll = 0;
+        for (let t = 0; t < 256; t++) sumAll += t * hist[t];
+        let sumB = 0, wB = 0, maxVar = -1, thr = 180;
+        for (let t = 0; t < 256; t++) {
+          wB += hist[t]; if (!wB) continue;
+          const wF = n - wB; if (!wF) break;
+          sumB += t * hist[t];
+          const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+          const between = wB * wF * (mB - mF) * (mB - mF);
+          if (between > maxVar) { maxVar = between; thr = t; }
+        }
+        const invert = mean < 110; // light print on a dark scan — flip it
+        const effThr = invert ? 255 - thr : thr;
+        const border = Math.max(10, Math.round(Math.min(w, h) * 0.012));
+        const out = document.createElement('canvas');
+        out.width = w + border * 2; out.height = h + border * 2;
+        const octx = out.getContext('2d');
+        octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height);
+        const oimg = octx.createImageData(w, h);
+        const od = oimg.data;
+        for (let j = 0; j < n; j++) {
+          let g = gray[j];
+          if (invert) g = 255 - g;
+          const bw = g <= effThr ? 0 : 255;
+          const k = j * 4;
+          od[k] = bw; od[k + 1] = bw; od[k + 2] = bw; od[k + 3] = 255;
+        }
+        octx.putImageData(oimg, border, border);
+        return { canvas: out, border };
       }
 
       async function runOcrForCurrentPage() {
@@ -883,25 +960,32 @@
         try {
           const pg = await state.pdfJs.getPage(d.srcIndex + 1);
           const rot = (((d.R0 + d.extraRot) % 360) + 360) % 360;
-          const OCR_SCALE = 3;
+          // Render sharper than before (was scale 3): OCR accuracy climbs
+          // with glyph size. Capped so a large page cannot blow up memory.
+          const unitVp = pg.getViewport({ scale: 1, rotation: rot });
+          let OCR_SCALE = 4;
+          const pxAt4 = unitVp.width * unitVp.height * OCR_SCALE * OCR_SCALE;
+          if (pxAt4 > 14000000) OCR_SCALE = Math.max(2, Math.sqrt(14000000 / (unitVp.width * unitVp.height)));
           const viewport = pg.getViewport({ scale: OCR_SCALE, rotation: rot });
           const cv = document.createElement('canvas');
           cv.width = Math.round(viewport.width); cv.height = Math.round(viewport.height);
           const cx = cv.getContext('2d');
           cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
           await pg.render({ canvasContext: cx, viewport }).promise;
+          setOcrState({ progress: 0.13, message: 'Cleaning up the image — sharpening the print before OCR…' });
+          const cleaned = preprocessForOcr(cv);
           setOcrState({ progress: 0.16, message: 'Page image ready — starting OCR…' });
           const worker = await getOcrWorker();
-          const result = await worker.recognize(cv);
+          const result = await worker.recognize(cleaned.canvas);
           const words = (result && result.data && result.data.words) || [];
-          let runs = groupOcrWords(words, OCR_SCALE);
+          let runs = groupOcrWords(words, OCR_SCALE, cleaned.border);
           // Fallback: if word boxes are missing, use line boxes
           if (!runs.length && result && result.data && result.data.lines && result.data.lines.length) {
             const fakeWords = [];
             result.data.lines.forEach((ln) => {
               if (ln.bbox && ln.text) fakeWords.push({ text: ln.text, bbox: ln.bbox, confidence: ln.confidence == null ? 80 : ln.confidence });
             });
-            runs = groupOcrWords(fakeWords, OCR_SCALE);
+            runs = groupOcrWords(fakeWords, OCR_SCALE, cleaned.border);
           }
           ocrRunsCache.set(pageKey(d), runs);
           setOcrState({ status: 'done', progress: 1, count: runs.length, message: runs.length ? ('Found ' + runs.length + ' line' + (runs.length === 1 ? '' : 's') + ' — click any line to edit it.') : 'No readable text was found in the image on this page.' });
@@ -926,16 +1010,48 @@
         return best;
       }
 
+      // Baseline geometry shared by the on-screen overlay and the PDF
+      // export. TEXT_BASELINE_FRAC is where the baseline sits below a text
+      // edit's top, as a fraction of its font size: with the overlay's
+      // line-height of 1.15 and Helvetica/Arial metrics the browser puts
+      // the baseline at ≈0.92 × size, and the export draws at the same
+      // fraction — so replacement text lands exactly on the original
+      // line's baseline on screen and in the downloaded file alike.
+      // (The old 0.82 factor left the on-screen text ~0.1 × size too low,
+      // so it visibly sat off the line it replaced.)
+      const TEXT_BASELINE_FRAC = 0.92;
+
+      // How far the cover box extends past the original line on each side.
+      // It has to clear the whole glyph box plus the antialiased fringe —
+      // and for OCR, Tesseract's box can sit a pixel or two inside the
+      // ink — or the old text ghosts through around the new text.
+      function coverPads(run) {
+        const s = run.size || 10;
+        const boost = run.ocr ? 1.3 : 1;
+        return {
+          x: Math.max(3, s * 0.3) * boost,
+          top: Math.max(2, s * 0.18) * boost,
+          bottom: Math.max(2.5, s * 0.24) * boost
+        };
+      }
+
       // Cover the original run with a page-coloured box and lay an editable
       // copy of its text on top, same place and size — the pair is linked so
       // deleting or clearing the text takes the cover with it.
       function beginEditRun(run) {
         const d = cur(); if (!d) return;
-        const padX = Math.max(1.5, run.size * 0.1);
+        const pads = coverPads(run);
         const cover = run.ocr ? sampleCoverColor(run) : '#ffffff';
-        const rect = { id: uid(), type: 'rect', x: run.x - padX, y: run.y - 1, w: run.w + padX * 2, h: run.h + 2, color: cover };
+        const rx = clamp(run.x - pads.x, 0, d.dispW);
+        const ry = clamp(run.y - pads.top, 0, d.dispH);
+        const rect = {
+          id: uid(), type: 'rect', x: rx, y: ry,
+          w: clamp(run.x + run.w + pads.x, 0, d.dispW) - rx,
+          h: clamp(run.y + run.h + pads.bottom, 0, d.dispH) - ry,
+          color: cover
+        };
         const text = {
-          id: uid(), type: 'text', x: run.x, y: run.baseline - run.size * 0.82,
+          id: uid(), type: 'text', x: run.x, y: run.baseline - run.size * TEXT_BASELINE_FRAC,
           text: run.str, size: run.size, color: '#111111', bold: !!run.bold, coverId: rect.id
         };
         rect.pairId = text.id;
@@ -959,11 +1075,11 @@
           hoverEl.className = 'run-hover';
           overlay.appendChild(hoverEl);
         }
-        const pad = Math.max(1.5, run.size * 0.08);
-        hoverEl.style.left = pct(run.x - pad, d.dispW);
-        hoverEl.style.top = pct(run.y - pad, d.dispH);
-        hoverEl.style.width = pct(run.w + pad * 2, d.dispW);
-        hoverEl.style.height = pct(run.h + pad * 2, d.dispH);
+        const pads = coverPads(run);
+        hoverEl.style.left = pct(run.x - pads.x, d.dispW);
+        hoverEl.style.top = pct(run.y - pads.top, d.dispH);
+        hoverEl.style.width = pct(run.w + pads.x * 2, d.dispW);
+        hoverEl.style.height = pct(run.h + pads.top + pads.bottom, d.dispH);
       }
 
       /* ---------------- overlay (edits) rendering ---------------- */
@@ -1703,7 +1819,7 @@
                 const lines = String(e.text).split('\n');
                 lines.forEach((line, li) => {
                   if (!line) return;
-                  const base = toUser(R, W, H, e.x, e.y + e.size * 0.82 + li * e.size * 1.15);
+                  const base = toUser(R, W, H, e.x, e.y + e.size * TEXT_BASELINE_FRAC + li * e.size * 1.15);
                   page.drawText(line, { x: base.x, y: base.y, size: e.size, font, color: hexRgb(e.color), rotate: degrees(R) });
                 });
               } else if (e.type === 'path') {
