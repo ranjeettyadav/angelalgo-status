@@ -285,6 +285,10 @@
         padding: 11px 18px; border-radius: 10px; box-shadow: var(--shadow-pop); text-align: center;
       }
       #toast[hidden] { display: none; }
+      /* .btn sets display:inline-flex, which would override the hidden
+         attribute — the Drive buttons must stay invisible until the
+         picker is configured. */
+      #driveBtn[hidden], #driveSwitchBtn[hidden] { display: none; }
       #toast.err { background: var(--accent); color: #fff; }
 
       .ocr-bar {
