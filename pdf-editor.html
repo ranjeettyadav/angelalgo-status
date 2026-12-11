@@ -338,6 +338,13 @@
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Open PDF
         </button>
+        <!-- Shown by the script only when DRIVE_PICKER_CONFIG is filled in
+             and the page is served over http(s); see the config comment. -->
+        <button id="driveBtn" class="btn" type="button" hidden title="Open a PDF from your Google Drive">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19z"/></svg>
+          Open from Drive
+        </button>
+        <button id="driveSwitchBtn" class="btn" type="button" hidden title="Use a different Google account for Drive">Switch account</button>
         <button id="sampleBtn" class="btn" type="button">Try a sample form</button>
         <span id="fileMeta" class="file-meta"></span>
         <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
@@ -464,6 +471,44 @@
 
     <script>
       'use strict';
+
+      /* ================================================================
+         Google Drive picker ("Open from Drive") — optional feature.
+
+         Fill these in from your own Google Cloud project
+         (console.cloud.google.com):
+           clientId — OAuth 2.0 Client ID of type "Web application"
+                      (APIs & Services → Credentials)
+           apiKey   — an API key from the same project
+           appId    — the project number; optional, it is derived from
+                      the clientId when left empty
+         In that project, enable BOTH the Google Picker API and the
+         Google Drive API (APIs & Services → Library).
+
+         The OAuth client's "Authorized JavaScript origins" must list
+         the origin this page is served from, e.g.
+           https://rawcdn.githack.com   (the direct-open link)
+         plus the Muse Space origin when used there. A downloaded
+         file:// copy cannot use the picker — Google blocks null
+         origins — so the button stays hidden there too.
+
+         While clientId/apiKey are empty the buttons never appear and
+         no Google code is loaded. The access token uses the
+         least-privilege drive.file scope: the app can access only
+         files picked in the Picker, never the whole Drive, and the
+         token (kept in memory only, never localStorage) is used only
+         to download the one PDF picked; nothing is uploaded anywhere.
+         Console-side hardening: keep the OAuth consent screen in
+         Testing mode with only your own accounts as test users, and
+         restrict the API key by HTTP referrer to this page's
+         origin(s). Sign-in always goes
+         through Google's account chooser (prompt: 'select_account'),
+         the token is kept in memory only, and the "Switch account"
+         button revokes it and re-prompts — so multiple Google
+         accounts can be used interchangeably.
+         ================================================================ */
+      const DRIVE_PICKER_CONFIG = { clientId: '', apiKey: '', appId: '' };
+
       if (window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
@@ -617,6 +662,174 @@
           } else {
             toast('Could not open that file — it may be damaged or not a PDF.', true, 6000);
           }
+        }
+      }
+
+      /* ---------------- Google Drive picker ---------------- */
+      function drivePickerConfigured() {
+        return !!(DRIVE_PICKER_CONFIG.clientId && DRIVE_PICKER_CONFIG.apiKey);
+      }
+
+      const driveScriptPromises = {};
+      function loadScriptOnce(src) {
+        if (!driveScriptPromises[src]) {
+          driveScriptPromises[src] = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.onload = () => resolve();
+            s.onerror = () => { delete driveScriptPromises[src]; reject(new Error('Failed to load ' + src)); };
+            document.head.appendChild(s);
+          });
+        }
+        return driveScriptPromises[src];
+      }
+
+      let driveLibsPromise = null;
+      function ensureDriveLibs() {
+        if (!driveLibsPromise) {
+          driveLibsPromise = Promise.all([
+            loadScriptOnce('https://accounts.google.com/gsi/client'),
+            loadScriptOnce('https://apis.google.com/js/api.js')
+          ]).then(() => new Promise((resolve, reject) => {
+            window.gapi.load('picker', { callback: resolve, onerror: reject });
+          })).catch((err) => { driveLibsPromise = null; throw err; });
+        }
+        return driveLibsPromise;
+      }
+
+      let driveTokenClient = null;
+      let driveToken = null; // { value, expiresAt } — in memory only, never stored
+      let driveTokenWaiter = null;
+      // forceSelectAccount: always show Google's account chooser, so the
+      // user can pick which of their Google accounts the picker uses.
+      function requestDriveToken(forceSelectAccount) {
+        if (!forceSelectAccount && driveToken && driveToken.expiresAt > Date.now() + 60000) {
+          return Promise.resolve(driveToken.value);
+        }
+        if (!driveTokenClient) {
+          driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: DRIVE_PICKER_CONFIG.clientId,
+            // Least privilege: drive.file lets the app touch ONLY files
+            // the user picks in the Picker (the pick grants access, which
+            // is why setAppId with the project number matters below) —
+            // never the whole Drive.
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: (resp) => {
+              const w = driveTokenWaiter; driveTokenWaiter = null;
+              if (!w) return;
+              if (resp && resp.access_token) {
+                driveToken = {
+                  value: resp.access_token,
+                  expiresAt: Date.now() + (Number(resp.expires_in) || 3600) * 1000
+                };
+                w.resolve(resp.access_token);
+              } else {
+                w.reject(new Error((resp && resp.error) || 'sign-in failed'));
+              }
+            },
+            error_callback: (err) => {
+              const w = driveTokenWaiter; driveTokenWaiter = null;
+              if (!w) return;
+              const e = new Error((err && err.message) || 'sign-in failed');
+              e.type = err && err.type;
+              w.reject(e);
+            }
+          });
+        }
+        return new Promise((resolve, reject) => {
+          driveTokenWaiter = { resolve, reject };
+          // First sign-in of the session also goes through the account
+          // chooser; a still-valid in-memory token is reused silently
+          // only on plain "Open from Drive" clicks (handled above).
+          driveTokenClient.requestAccessToken({ prompt: 'select_account' });
+        });
+      }
+
+      function revokeDriveToken() {
+        const old = driveToken;
+        driveToken = null;
+        if (!old || !window.google || !window.google.accounts) return Promise.resolve();
+        return new Promise((resolve) => {
+          try {
+            window.google.accounts.oauth2.revoke(old.value, () => resolve());
+          } catch (e) { resolve(); }
+        });
+      }
+
+      async function downloadDrivePdf(fileId, name, token) {
+        toast('Downloading ' + name + ' from Drive…');
+        let resp;
+        try {
+          resp = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media', {
+            headers: { Authorization: 'Bearer ' + token }
+          });
+        } catch (err) {
+          console.error(err);
+          toast('Could not download that file from Drive — check your connection and try again.', true, 6000);
+          return;
+        }
+        if (!resp.ok) {
+          if (resp.status === 401) driveToken = null; // expired/revoked; next click signs in again
+          toast('Drive download failed (error ' + resp.status + '). Try again' + (resp.status === 401 ? ' — you may need to sign in again.' : '.'), true, 6000);
+          return;
+        }
+        const buf = await resp.arrayBuffer();
+        loadFromBytes(new Uint8Array(buf), name);
+      }
+
+      let driveBusy = false;
+      // switchAccount=true ("Switch account" button): revoke the current
+      // token and re-prompt with the account chooser, then open the
+      // picker on the newly chosen account's Drive.
+      async function openDrivePicker(switchAccount) {
+        if (driveBusy) return;
+        driveBusy = true;
+        const btn = $('#driveBtn');
+        const switchBtn = $('#driveSwitchBtn');
+        btn.disabled = true;
+        switchBtn.disabled = true;
+        try {
+          toast(switchAccount ? 'Choose the Google account to use…' : 'Connecting to Google Drive…');
+          await ensureDriveLibs();
+          if (switchAccount) await revokeDriveToken();
+          const token = await requestDriveToken(!!switchAccount);
+          const view = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+            .setMimeTypes('application/pdf')
+            .setIncludeFolders(true)
+            .setSelectFolderEnabled(false)
+            .setEnableDrives(true);
+          const builder = new window.google.picker.PickerBuilder()
+            .setOAuthToken(token)
+            .setDeveloperKey(DRIVE_PICKER_CONFIG.apiKey)
+            .addView(view)
+            .setTitle('Open a PDF from Google Drive')
+            .setCallback((data) => {
+              if (data.action !== window.google.picker.Action.PICKED) return;
+              const doc = data.docs && data.docs[0];
+              if (!doc) return;
+              if (doc.mimeType && doc.mimeType !== 'application/pdf') {
+                toast('That file is not a PDF.', true);
+                return;
+              }
+              downloadDrivePdf(doc.id, doc.name || 'drive-file.pdf', token);
+            });
+          const appId = DRIVE_PICKER_CONFIG.appId || String(DRIVE_PICKER_CONFIG.clientId).split('-')[0];
+          if (appId) builder.setAppId(appId);
+          builder.build().setVisible(true);
+        } catch (err) {
+          console.error(err);
+          if (err && err.type === 'popup_closed') {
+            toast('Google sign-in was cancelled.', false, 3200);
+          } else if (err && err.type === 'popup_failed_to_open') {
+            toast('The Google sign-in popup was blocked — allow popups for this page, then click Open from Drive again.', true, 6000);
+          } else {
+            toast('Could not open Google Drive — check your connection and try again.', true, 6000);
+          }
+        } finally {
+          driveBusy = false;
+          btn.disabled = false;
+          switchBtn.disabled = false;
         }
       }
 
@@ -2000,6 +2213,18 @@
       function openPicker() { $('#fileInput').click(); }
       $('#openBtn').addEventListener('click', openPicker);
       $('#openBtn2').addEventListener('click', openPicker);
+      // Drive buttons appear only once DRIVE_PICKER_CONFIG is filled in
+      // and the page is served over http(s) — Google blocks the picker
+      // on file:// (null origin), and an unconfigured copy must not
+      // show a dead button.
+      if (drivePickerConfigured() && /^https?:$/.test(location.protocol)) {
+        const driveBtn = $('#driveBtn');
+        const driveSwitchBtn = $('#driveSwitchBtn');
+        driveBtn.hidden = false;
+        driveSwitchBtn.hidden = false;
+        driveBtn.addEventListener('click', () => openDrivePicker(false));
+        driveSwitchBtn.addEventListener('click', () => openDrivePicker(true));
+      }
       $('#sampleBtn').addEventListener('click', makeSample);
       $('#sampleBtn2').addEventListener('click', makeSample);
       $('#fileInput').addEventListener('change', async (ev) => {
