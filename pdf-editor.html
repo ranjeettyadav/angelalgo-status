@@ -343,11 +343,13 @@
         <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
       </div>
       <div class="tb-group right">
-        <button id="undoBtn" class="ibtn" type="button" title="Undo (Ctrl+Z)" disabled>
+        <button id="undoBtn" class="btn" type="button" title="Undo (Ctrl+Z)" disabled>
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          Undo
         </button>
-        <button id="redoBtn" class="ibtn" type="button" title="Redo (Ctrl+Shift+Z)" disabled>
+        <button id="redoBtn" class="btn" type="button" title="Redo (Ctrl+Shift+Z)" disabled>
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          Redo
         </button>
         <div class="sep"></div>
         <button id="dlBtn" class="btn accent" type="button" disabled>
@@ -557,11 +559,17 @@
       // Invariant: the top of undoStack is always a snapshot of the current
       // state (loadFromBytes seeds it; every mutation ends with pushHistory).
       function undo() {
+        // Clicking Undo while still typing: commit the in-progress text
+        // first (the focusout commit is deferred and would lose the race),
+        // so Undo reverts the typing instead of swallowing it and popping
+        // an extra step.
+        if (state.editingId) commitTextEdit();
         if (state.undoStack.length <= 1) return;
         state.redoStack.push(state.undoStack.pop());
         restore(state.undoStack[state.undoStack.length - 1]);
       }
       function redo() {
+        if (state.editingId) commitTextEdit();
         if (!state.redoStack.length) return;
         const s = state.redoStack.pop();
         state.undoStack.push(s);
@@ -1035,11 +1043,41 @@
         };
       }
 
+      // If this run was already edited, its replacement text edit is the one
+      // whose cover box sits over the run. Re-editing must reopen that
+      // replacement (with the user's current wording), never stack a second
+      // cover + copy of the original text on top of the first edit.
+      function findReplacementForRun(run) {
+        const d = cur(); if (!d) return null;
+        let best = null, bestOverlap = 0;
+        d.edits.forEach((e) => {
+          if (e.type !== 'text' || !e.coverId) return;
+          const cover = d.edits.find((x) => x.id === e.coverId);
+          if (!cover) return;
+          const ox = Math.min(run.x + run.w, cover.x + cover.w) - Math.max(run.x, cover.x);
+          const oy = Math.min(run.y + run.h, cover.y + cover.h) - Math.max(run.y, cover.y);
+          if (ox <= 0 || oy <= 0) return;
+          const overlap = ox * oy;
+          // the cover is the run box plus padding, so a real match overlaps
+          // most of the run; require a solid share to avoid grabbing a
+          // neighbouring line's replacement
+          if (overlap > run.w * run.h * 0.4 && overlap > bestOverlap) { best = e; bestOverlap = overlap; }
+        });
+        return best;
+      }
+
       // Cover the original run with a page-coloured box and lay an editable
       // copy of its text on top, same place and size — the pair is linked so
       // deleting or clearing the text takes the cover with it.
       function beginEditRun(run) {
         const d = cur(); if (!d) return;
+        const existing = findReplacementForRun(run);
+        if (existing) {
+          state.selectedId = existing.id;
+          state.editingId = existing.id;
+          renderOverlay(); renderProps();
+          return;
+        }
         const pads = coverPads(run);
         const cover = run.ocr ? sampleCoverColor(run) : '#ffffff';
         const rx = clamp(run.x - pads.x, 0, d.dispW);
@@ -1203,7 +1241,19 @@
         const hit = hitId ? d.edits.find((e) => e.id === hitId) : null;
 
         if (state.tool === 'edittext') {
-          if (hit) { select(hit.id); ev.preventDefault(); return; }
+          if (hit) {
+            // The click landed on an edit overlay. After a line is edited
+            // once, its cover box + replacement text sit exactly over the
+            // original line, so this is how a second edit of the same line
+            // arrives: reopen the replacement text for typing instead of
+            // merely selecting it. Clicking the cover box (the area around
+            // the replacement wording) edits its paired text too.
+            const t = hit.type === 'text' ? hit
+              : (hit.pairId ? d.edits.find((x) => x.id === hit.pairId && x.type === 'text') : null);
+            if (t) { select(t.id); startTextEdit(t.id); }
+            else select(hit.id);
+            ev.preventDefault(); return;
+          }
           const run = findRunAt(pos);
           if (run) beginEditRun(run);
           else if (!currentRuns().length) {
@@ -1417,8 +1467,12 @@
           const txt = el.innerText.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').replace(/\s+$/g, '');
           if (!txt.trim()) {
             // cleared text takes its linked cover box with it
+            const hadContent = !!(e.text && e.text.trim()) || !!e.coverId;
             d.edits = d.edits.filter((x) => x.id !== e.id && x.id !== e.coverId);
             state.selectedId = null;
+            // record the removal so Undo brings the line back (a brand-new
+            // empty Add-text box was never pushed, so it needs no snapshot)
+            if (hadContent) pushHistory();
           } else if (txt !== e.text) {
             e.text = txt;
             pushHistory();
@@ -1498,12 +1552,12 @@
           const os = getOcrState();
           const oRuns = ocrRuns();
           if (hasNative) {
-            html = '<span class="ocr-badge done">Text layer</span><span class="props-note">Click any line of the PDF\u2019s own text — it is covered and re-typed in place at the same size, ready for you to change.</span>';
+            html = '<span class="ocr-badge done">Text layer</span><span class="props-note">Click any line of the PDF\u2019s own text — it is covered and re-typed in place at the same size, ready for you to change. Click an already-edited line again to change it further; Undo / Redo are at the top right.</span>';
           } else if (os.status === 'running') {
             const pctW = Math.round(clamp(os.progress || 0, 0, 1) * 100);
             html = '<div class="ocr-bar"><span class="ocr-badge">OCR scanning</span><span class="spinner"></span><span class="props-note">' + (os.message || 'Reading text from the image…') + '</span><span class="ocr-track"><span class="ocr-fill" style="display:block;width:' + pctW + '%"></span></span><span class="props-note">' + pctW + '%</span></div>';
           } else if (os.status === 'done' && oRuns.length) {
-            html = '<div class="ocr-bar"><span class="ocr-badge done">OCR · Image text</span><span class="props-note">' + os.message + ' Hover highlights each line — click it to cover the image text and retype it. Check the wording: OCR can misread faint print.</span><button type="button" id="pOcrBtn" class="mini-btn" style="border:1px solid var(--line-strong)">Re-scan page</button></div>';
+            html = '<div class="ocr-bar"><span class="ocr-badge done">OCR · Image text</span><span class="props-note">' + os.message + ' Hover highlights each line — click it to cover the image text and retype it, and click an already-edited line again to change it further. Check the wording: OCR can misread faint print.</span><button type="button" id="pOcrBtn" class="mini-btn" style="border:1px solid var(--line-strong)">Re-scan page</button></div>';
           } else if (os.status === 'done' && !oRuns.length) {
             html = '<div class="ocr-bar"><span class="ocr-badge">Scanned image</span><span class="props-note">OCR ran but found no readable text on this page. You can try again, or use Whiteout + Add text for that spot.</span><button type="button" id="pOcrBtn" class="btn" style="min-height:36px">Try OCR again</button></div>';
           } else if (os.status === 'error') {
