@@ -1,6 +1,6 @@
 {
  "snapshot": {
-  "asOf": "2026-12-22 12:12:54 IST",
+  "asOf": "2026-12-22 12:13:04 IST",
   "events": [
    {
     "id": "2026-12-22 09:08:55 IST|MONITOR_START|",
@@ -25,7 +25,7 @@
   "tunnelUrl": "https://technologies-soldier-foster-minor.trycloudflare.com/feed-8ec005bd7e097fb9/status.json",
   "watchlist": [
    {
-    "ltp": 1223.3,
+    "ltp": 1223.2,
     "note": "LEVEL trigger \u00b7 T2 \u20b91,352.32 \u00b7 VWAP \u20b91,227.84 \u00b7 watching",
     "stopLoss": 1221.42,
     "symbol": "RELIANCE",
@@ -33,7 +33,7 @@
     "trigger": 1247.6
    },
    {
-    "ltp": 861.6,
+    "ltp": 861.55,
     "note": "LEVEL trigger \u00b7 T2 \u20b9942.51 \u00b7 VWAP \u20b9865.01 \u00b7 watching",
     "stopLoss": 863.06,
     "symbol": "HDFCBANK",
@@ -41,7 +41,7 @@
     "trigger": 878.95
    },
    {
-    "ltp": 1614.8,
+    "ltp": 1614.9,
     "note": "LEVEL trigger \u00b7 T2 \u20b91,754.60 \u00b7 VWAP \u20b91,621.00 \u00b7 watching",
     "stopLoss": 1617.6,
     "symbol": "ICICIBANK",
@@ -49,7 +49,7 @@
     "trigger": 1645.0
    },
    {
-    "ltp": 1113.0,
+    "ltp": 1113.3,
     "note": "LEVEL trigger \u00b7 T2 \u20b91,257.60 \u00b7 VWAP \u20b91,114.84 \u00b7 watching",
     "stopLoss": 1090.35,
     "symbol": "INFY",
@@ -57,7 +57,7 @@
     "trigger": 1123.8
    },
    {
-    "ltp": 2511.0,
+    "ltp": 2511.5,
     "note": "LEVEL trigger \u00b7 T2 \u20b92,837.98 \u00b7 VWAP \u20b92,510.12 \u00b7 watching",
     "stopLoss": 2465.38,
     "symbol": "TCS",
@@ -73,7 +73,7 @@
     "trigger": 1109.0
    },
    {
-    "ltp": 513.5,
+    "ltp": 513.4,
     "note": "LEVEL trigger \u00b7 T2 \u20b9568.16 \u00b7 VWAP \u20b9515.87 \u00b7 watching",
     "stopLoss": 514.21,
     "symbol": "KOTAKBANK",
@@ -89,7 +89,7 @@
     "trigger": 4363.7
    },
    {
-    "ltp": 300.05,
+    "ltp": 300.15,
     "note": "LEVEL trigger \u00b7 T2 \u20b9327.81 \u00b7 VWAP \u20b9301.11 \u00b7 watching",
     "stopLoss": 298.11,
     "symbol": "ITC",
@@ -97,7 +97,7 @@
     "trigger": 304.05
    },
    {
-    "ltp": 1978.0,
+    "ltp": 1978.3,
     "note": "LEVEL trigger \u00b7 T2 \u20b92,183.92 \u00b7 VWAP \u20b91,991.09 \u00b7 watching",
     "stopLoss": 1981.52,
     "symbol": "BHARTIARTL",
