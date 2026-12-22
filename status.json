@@ -1,6 +1,6 @@
 {
  "snapshot": {
-  "asOf": "2026-12-22 12:16:21 IST",
+  "asOf": "2026-12-22 12:19:20 IST",
   "events": [
    {
     "id": "2026-12-22 09:08:55 IST|MONITOR_START|",
@@ -25,80 +25,80 @@
   "tunnelUrl": "https://technologies-soldier-foster-minor.trycloudflare.com/feed-8ec005bd7e097fb9/status.json",
   "watchlist": [
    {
-    "ltp": 1221.6,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,352.32 \u00b7 VWAP \u20b91,227.75 \u00b7 watching",
+    "ltp": 1222.5,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,352.32 \u00b7 VWAP \u20b91,227.70 \u00b7 watching",
     "stopLoss": 1221.42,
     "symbol": "RELIANCE",
     "target": 1299.96,
     "trigger": 1247.6
    },
    {
-    "ltp": 860.8,
-    "note": "LEVEL trigger \u00b7 T2 \u20b9942.51 \u00b7 VWAP \u20b9864.95 \u00b7 watching",
+    "ltp": 861.1,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9942.51 \u00b7 VWAP \u20b9864.92 \u00b7 watching",
     "stopLoss": 863.06,
     "symbol": "HDFCBANK",
     "target": 910.73,
     "trigger": 878.95
    },
    {
-    "ltp": 1613.3,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,754.60 \u00b7 VWAP \u20b91,620.94 \u00b7 watching",
+    "ltp": 1615.4,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,754.60 \u00b7 VWAP \u20b91,620.89 \u00b7 watching",
     "stopLoss": 1617.6,
     "symbol": "ICICIBANK",
     "target": 1699.8,
     "trigger": 1645.0
    },
    {
-    "ltp": 1113.0,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,257.60 \u00b7 VWAP \u20b91,114.83 \u00b7 watching",
+    "ltp": 1113.1,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,257.60 \u00b7 VWAP \u20b91,114.82 \u00b7 watching",
     "stopLoss": 1090.35,
     "symbol": "INFY",
     "target": 1190.7,
     "trigger": 1123.8
    },
    {
-    "ltp": 2512.1,
-    "note": "LEVEL trigger \u00b7 T2 \u20b92,837.98 \u00b7 VWAP \u20b92,510.13 \u00b7 watching",
+    "ltp": 2512.4,
+    "note": "LEVEL trigger \u00b7 T2 \u20b92,837.98 \u00b7 VWAP \u20b92,510.20 \u00b7 watching",
     "stopLoss": 2465.38,
     "symbol": "TCS",
     "target": 2688.94,
     "trigger": 2539.9
    },
    {
-    "ltp": 1069.1,
-    "note": "LEVEL trigger \u00b7 T2 \u20b91,204.44 \u00b7 VWAP \u20b91,075.16 \u00b7 watching",
+    "ltp": 1068.9,
+    "note": "LEVEL trigger \u00b7 T2 \u20b91,204.44 \u00b7 VWAP \u20b91,075.10 \u00b7 watching",
     "stopLoss": 1085.14,
     "symbol": "SBIN",
     "target": 1156.72,
     "trigger": 1109.0
    },
    {
-    "ltp": 513.15,
-    "note": "LEVEL trigger \u00b7 T2 \u20b9568.16 \u00b7 VWAP \u20b9515.77 \u00b7 watching",
+    "ltp": 513.6,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9568.16 \u00b7 VWAP \u20b9515.75 \u00b7 watching",
     "stopLoss": 514.21,
     "symbol": "KOTAKBANK",
     "target": 546.58,
     "trigger": 525.0
    },
    {
-    "ltp": 4269.9,
-    "note": "LEVEL trigger \u00b7 T2 \u20b94,632.02 \u00b7 VWAP \u20b94,280.89 \u00b7 watching",
+    "ltp": 4268.1,
+    "note": "LEVEL trigger \u00b7 T2 \u20b94,632.02 \u00b7 VWAP \u20b94,280.81 \u00b7 watching",
     "stopLoss": 4296.62,
     "symbol": "LT",
     "target": 4497.86,
     "trigger": 4363.7
    },
    {
-    "ltp": 299.8,
-    "note": "LEVEL trigger \u00b7 T2 \u20b9327.81 \u00b7 VWAP \u20b9301.07 \u00b7 watching",
+    "ltp": 299.75,
+    "note": "LEVEL trigger \u00b7 T2 \u20b9327.81 \u00b7 VWAP \u20b9301.05 \u00b7 watching",
     "stopLoss": 298.11,
     "symbol": "ITC",
     "target": 315.93,
     "trigger": 304.05
    },
    {
-    "ltp": 1976.7,
-    "note": "LEVEL trigger \u00b7 T2 \u20b92,183.92 \u00b7 VWAP \u20b91,990.97 \u00b7 watching",
+    "ltp": 1978.9,
+    "note": "LEVEL trigger \u00b7 T2 \u20b92,183.92 \u00b7 VWAP \u20b91,990.82 \u00b7 watching",
     "stopLoss": 1981.52,
     "symbol": "BHARTIARTL",
     "target": 2102.96,
